@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>KeyLink — Password e Link</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7.5" cy="12" r="4" />
+            <path d="M11.5 12H21M17 12v3M20 12v2" />
+          </svg>
+        </div>
+        <div>
+          <h1>KeyLink</h1>
+          <small id="countLabel">0 elementi salvati</small>
+        </div>
+      </div>
+      <button id="btnTheme" class="icon-btn" type="button" aria-label="Cambia tema">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </header>
+
+    <section id="controlsWrap" class="controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="Cerca sito, username, link o nota…" autocomplete="off"
+          spellcheck="false">
+        <button id="btnClearSearch" class="clear-search" type="button" hidden aria-label="Pulisci ricerca">×</button>
+      </div>
+      <div id="catChips" class="chips" role="tablist" aria-label="Categorie"></div>
+    </section>
+
+    <main id="mainList" class="content" aria-live="polite"></main>
+
+    <section id="backupView" class="content backup-view" hidden>
+      <div class="card backup-hero">
+        <h2>Backup &amp; Google Drive</h2>
+        <p>Tutti i tuoi dati restano sul telefono, pronti anche offline. Da qui puoi salvare una copia di sicurezza
+          cifrata (AES-256) in <b>Download</b> oppure direttamente sul tuo <b>Google Drive</b>.</p>
+        <div class="stats-row" id="backupStats"></div>
+      </div>
+
+      <div class="card backup-actions">
+        <h3>Esporta copia di sicurezza</h3>
+        <label class="field">
+          <span>Password per cifrare il backup <em>(consigliata per le password)</em></span>
+          <div class="pw-row">
+            <input id="backupPass" type="password" placeholder="Lascia vuoto solo per JSON non cifrato"
+              autocomplete="new-password">
+            <button id="btnToggleBackupPass" class="mini-btn" type="button">Mostra</button>
+          </div>
+        </label>
+        <div class="btn-stack">
+          <button id="btnExportFile" class="btn primary" type="button">Salva su telefono o Google Drive</button>
+          <button id="btnShareBackup" class="btn" type="button">Invia a Google Drive / Telegram / Email</button>
+        </div>
+      </div>
+
+      <div class="card backup-actions">
+        <h3>Importa velocemente da Note</h3>
+        <p class="muted">Copia il testo delle tue note (Samsung Notes, Google Keep, Note Apple, Blocco Note) e
+          incollalo qui: l'app riconosce automaticamente siti, email, username, password e link senza inviare nulla online.</p>
+        <button id="btnOpenNotesImport" class="btn primary" type="button">Incolla testo da Note</button>
+      </div>
+
+      <div class="card backup-actions">
+        <h3>Ripristina da file</h3>
+        <p class="muted">Scegli un file <code>.klvault</code> (cifrato) o <code>.json</code> da Download oppure
+          direttamente da Google Drive.</p>
+        <button id="btnImportBackup" class="btn primary" type="button">Scegli file di backup da importare</button>
+      </div>
+
+      <div class="card backup-actions">
+        <h3>Aggiornamenti app</h3>
+        <p class="muted" id="appVerLabel">Versione installata: v1.0.0 · Aggiornamenti automatici da GitHub</p>
+        <button id="btnCheckUpdates" class="btn" type="button">Controlla aggiornamenti su GitHub</button>
+      </div>
+    </section>
+
+    <button id="fabAdd" class="fab" type="button" aria-label="Aggiungi nuovo">+ Aggiungi</button>
+
+    <nav class="tabbar" role="tablist" aria-label="Sezioni">
+      <button class="tab on" data-tab="all" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="6" rx="2" />
+          <rect x="3" y="14" width="18" height="6" rx="2" />
+        </svg>
+        <span>Tutti</span>
+      </button>
+      <button class="tab" data-tab="password" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <span>Password</span>
+      </button>
+      <button class="tab" data-tab="link" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span>Link utili</span>
+      </button>
+      <button class="tab" data-tab="backup" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+        </svg>
+        <span>Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modale Aggiungi / Modifica -->
+  <div id="editModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-head">
+        <h2 id="modalTitle">Nuova voce</h2>
+        <button id="btnCloseModal" class="icon-btn subtle" type="button" aria-label="Chiudi">×</button>
+      </div>
+      <div class="seg-type" id="typeSwitch">
+        <button type="button" class="seg-btn on" data-type="password">Password</button>
+        <button type="button" class="seg-btn" data-type="link">Link utile</button>
+      </div>
+      <form id="entryForm" class="form">
+        <label class="field">
+          <span>Nome / Titolo *</span>
+          <input id="fTitle" type="text" required placeholder="es. Portale Mercatorum, Gmail, Appunti…">
+        </label>
+
+        <div id="pwFields">
+          <label class="field">
+            <span>Email</span>
+            <input id="fEmail" type="text" inputmode="email" autocomplete="off" autocapitalize="none"
+              placeholder="es. nome@gmail.com">
+          </label>
+          <label class="field">
+            <span>Username</span>
+            <input id="fUser" type="text" autocomplete="off" autocapitalize="none" placeholder="es. roberta_02">
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="pw-row">
+              <input id="fPass" type="text" autocomplete="off" autocapitalize="none"
+                placeholder="Scrivi o genera una password">
+              <button id="btnGenPass" class="mini-btn accent" type="button">Genera</button>
+            </div>
+            <div class="gen-opts" id="genOpts" hidden>
+              <label>Lunghezza <span id="lenVal">16</span>
+                <input id="genLen" type="range" min="8" max="28" value="16">
+              </label>
+              <div class="chk-row">
+                <label><input id="genSym" type="checkbox" checked> Simboli (!@#)</label>
+                <label><input id="genNum" type="checkbox" checked> Numeri</label>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <label class="field">
+          <span id="urlLabel">Sito / Link (opzionale per password)</span>
+          <input id="fUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="none"
+            placeholder="https://...">
+        </label>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Categoria</span>
+            <select id="fCat">
+              <option value="Università">Università</option>
+              <option value="Studio">Studio</option>
+              <option value="Lavoro">Lavoro</option>
+              <option value="Social">Social</option>
+              <option value="Banca">Banca</option>
+              <option value="Altro">Altro</option>
+            </select>
+          </label>
+          <label class="fav-check">
+            <input id="fFav" type="checkbox">
+            <span>★ Preferito</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Note</span>
+          <textarea id="fNotes" rows="2" placeholder="Dettagli utili, domande di sicurezza, codice…"></textarea>
+        </label>
+
+        <div class="sheet-actions">
+          <button id="btnDeleteEntry" class="btn danger" type="button" hidden>Elimina</button>
+          <span class="spacer"></span>
+          <button id="btnCancelEntry" class="btn" type="button">Annulla</button>
+          <button class="btn primary" type="submit">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Decriptazione / Importazione Backup -->
+  <div id="importModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="importTitle">Ripristina backup</h2>
+        <button id="btnCloseImport" class="icon-btn subtle" type="button" aria-label="Chiudi">×</button>
+      </div>
+      <div class="form">
+        <div id="importPassWrap" hidden>
+          <label class="field">
+            <span>Password del backup cifrato</span>
+            <input id="importPass" type="password" placeholder="Inserisci la password usata all'esportazione">
+          </label>
+          <p id="importErr" class="err-msg" hidden></p>
+        </div>
+        <div class="field">
+          <span>Come vuoi importare le voci?</span>
+          <div class="btn-stack">
+            <button id="btnImportMerge" class="btn primary" type="button">Unisci con i dati attuali
+              (consigliato)</button>
+            <button id="btnImportReplace" class="btn danger" type="button">Sostituisci tutto l'archivio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Importazione da Note -->
+  <div id="notesModal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
+      <div class="sheet-head">
+        <h2 id="notesModalTitle">Incolla dalle Note</h2>
+        <button id="btnCloseNotes" class="icon-btn subtle" type="button" aria-label="Chiudi">×</button>
+      </div>
+      <div class="form">
+        <label class="field">
+          <span>Incolla qui il testo delle tue note (separa ogni sito con una riga vuota)</span>
+          <textarea id="notesInput" rows="7" placeholder="Esempio:&#10;Mercatorum&#10;email: roberta@gmail.com&#10;user: robbi02&#10;pass: MiaPassword!&#10;https://mercatorum.it&#10;&#10;Instagram&#10;rob@gmail.com&#10;Segreta123!"></textarea>
+        </label>
+        <div class="row-2">
+          <label class="field">
+            <span>Categoria predefinita</span>
+            <select id="notesCat">
+              <option value="Altro">Altro</option>
+              <option value="Università">Università</option>
+              <option value="Studio">Studio</option>
+              <option value="Lavoro">Lavoro</option>
+              <option value="Social">Social</option>
+              <option value="Banca">Banca</option>
+            </select>
+          </label>
+          <button id="btnAnalyzeNotes" class="btn" type="button">Anteprima</button>
+        </div>
+        <div id="notesPreview" class="notes-preview" hidden></div>
+        <div class="sheet-actions">
+          <span class="spacer"></span>
+          <button id="btnCancelNotes" class="btn" type="button">Annulla</button>
+          <button id="btnConfirmNotes" class="btn primary" type="button" disabled>Importa tutto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+
+</html>
